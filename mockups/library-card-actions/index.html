@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library Card Actions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --page:#e9e7ee;--page-ink:#221d33;--page-muted:#6b6580;
+  --ground:#f6f5f8;--surface:#fff;--ink:#221d33;--muted:#6b6580;--line:#e5e2eb;
+  --accent:#ff9f7f;--accent-ink:#2a1a14;--danger:#c0392b;--hover:#f0eef5;
+  --shadow:0 1px 2px rgb(34 29 51/.06),0 4px 16px rgb(34 29 51/.08);
+  --ui:"Instrument Sans","Segoe UI",system-ui,sans-serif;--word:"Baloo 2",sans-serif;
+}
+:root[data-theme="dark"]{
+  --page:#0e0c14;--page-ink:#ece9f3;--page-muted:#8e88a0;
+  --ground:#121019;--surface:#1c1925;--ink:#edeaf3;--muted:#9a94ab;--line:#2c2838;--accent:#ffb59a;--danger:#ff8a7a;--hover:#272333;
+  --shadow:0 1px 2px rgb(0 0 0/.3),0 4px 16px rgb(0 0 0/.3);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--page-ink);font:15px/1.45 var(--ui)}
+.controls{max-width:1200px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.controls h1{font-size:18px;margin:0 8px 0 0}
+.seg{display:inline-flex;border:1px solid var(--page-muted);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--page-ink);font:inherit;padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--page-ink);color:var(--page)}
+.lbl{color:var(--page-muted);font-size:13px}
+.note{max-width:1200px;margin:0 auto;padding:0 16px 12px;color:var(--page-muted);font-size:14px}
+.stage{display:flex;justify-content:center;padding:0 16px 40px}
+.app{position:relative;background:var(--ground);color:var(--ink);border:1px solid var(--line);overflow:hidden;width:100%;max-width:1100px;height:680px;display:flex;flex-direction:column}
+.app.phone{max-width:402px;height:800px;border-radius:32px}
+.app.desktop{border-radius:12px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+.top b{font:800 22px var(--word)}
+.newbtn{border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:600 14px var(--ui);padding:8px 16px;cursor:pointer}
+.grid{padding:20px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));overflow:auto;flex:1;align-content:start}
+.phone .grid{grid-template-columns:1fr}
+.cardwrap{position:relative}
+.card{display:grid;width:100%;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;text-align:left;cursor:pointer;font:inherit}
+.card:hover{box-shadow:var(--shadow)}
+.cover{aspect-ratio:16/10;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:var(--line)}
+.cover i{display:block}
+.cover i:first-child{grid-row:1/3}
+.meta{padding:12px 14px 14px;display:grid;gap:3px}
+.name{font:600 17px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:36px}
+.facts{color:var(--muted);font-size:13px}
+/* the "..." button sits on the cover's top-right corner, over a scrim so it reads on any picture */
+.more{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:50%;background:rgb(0 0 0/.45);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.more:hover,.more:focus-visible{background:rgb(0 0 0/.7)}
+.more[aria-expanded=true]{background:var(--accent);color:var(--accent-ink)}
+.menu{position:absolute;z-index:5;min-width:210px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px}
+.menu button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:500 15px var(--ui);padding:10px 12px;border-radius:8px;cursor:pointer;text-align:left;min-height:44px}
+.menu button:hover{background:var(--hover)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.menu .danger{color:var(--danger)}
+.ic{width:20px;text-align:center;color:var(--muted)}
+.danger .ic{color:var(--danger)}
+.scrim{position:absolute;inset:0;background:rgb(0 0 0/.4);z-index:4}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-radius:20px 20px 0 0;padding:8px 12px 20px;box-shadow:var(--shadow)}
+.sheet h3{margin:8px 12px 6px;font-size:15px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .menu{position:static;border:0;box-shadow:none;padding:0}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 6px}
+.dialog{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,380px);background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:20px;border:1px solid var(--line)}
+.dialog h3{margin:0 0 10px;font-size:18px}
+.dialog p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.dialog input{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--ground);color:var(--ink)}
+.dialog .hint{font-size:12.5px;margin:6px 0 14px}
+.row{display:flex;gap:10px;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:none;color:var(--ink);font:600 14px var(--ui);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.danger{background:var(--danger);color:#fff;border-color:transparent}
+.toast{position:absolute;z-index:7;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;background:var(--ink);color:var(--ground);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);white-space:nowrap;max-width:92%}
+.toast button{border:0;background:none;color:var(--accent);font:600 14px var(--ui);cursor:pointer;min-height:32px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="controls">
+  <h1>Library card actions</h1>
+  <span class="lbl">Width</span>
+  <span class="seg" id="w"><button data-v="desktop" aria-pressed="true">Desktop</button><button data-v="phone" aria-pressed="false">Phone</button></span>
+  <span class="lbl">Theme</span>
+  <span class="seg" id="th"><button data-v="light" aria-pressed="true">Light</button><button data-v="dark" aria-pressed="false">Dark</button></span>
+  <span class="lbl">Delete</span>
+  <span class="seg" id="dv"><button data-v="undo" aria-pressed="true">A · Undo toast (recommended)</button><button data-v="confirm" aria-pressed="false">B · Confirm dialog (as today)</button></span>
+</div>
+<p class="note">Working mock: tap the “…” on a card. Desktop opens a popover, phone opens a bottom sheet. Rename opens a dialog; Duplicate adds a “copy” card; Save as file shows a toast; Delete follows the variant chosen above. The card itself still opens the slideshow.</p>
+<div class="stage"><div class="app desktop" id="app">
+  <div class="top"><b>Glissando</b><button class="newbtn">New slideshow</button></div>
+  <div class="grid" id="grid"></div>
+  <div id="layer"></div>
+</div></div>
+<script>
+const app=document.getElementById('app'),grid=document.getElementById('grid'),layer=document.getElementById('layer');
+let mode='desktop',del='undo',n=0,toastTimer=null;
+let shows=[
+  {id:1,t:'Summer in Lisbon',p:42,d:'3:30',c:['#ff9f7f','#6fcfb4','#f5c94a']},
+  {id:2,t:'Grandma’s 80th birthday party with everyone',p:128,d:'10:40',c:['#8fb8ff','#ff9f7f','#c9a3ff']},
+  {id:3,t:'Alps hike',p:17,d:'1:25',c:['#6fcfb4','#f5c94a','#8fb8ff']},
+];
+const items=[['✎','Rename','rename'],['⧉','Duplicate','dup'],['⭳','Save as file','save'],'-',['🗑','Delete','del','danger']];
+function menuHtml(s){return '<div class="menu" role="menu" aria-label="Actions for '+s.t+'">'+items.map(i=>i==='-'?'<hr>':'<button role="menuitem" class="'+(i[3]||'')+'" data-a="'+i[2]+'" data-id="'+s.id+'"><span class="ic">'+i[0]+'</span>'+i[1]+'</button>').join('')+'</div>';}
+function render(){
+  grid.innerHTML=shows.map(s=>'<div class="cardwrap"><button class="card"><span class="cover">'+s.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span class="meta"><span class="name">'+s.t+'</span><span class="facts">'+s.p+' pictures · '+s.d+'</span></span></button><button class="more" aria-label="Actions for '+s.t+'" aria-haspopup="menu" data-id="'+s.id+'">⋯</button></div>').join('');
+}
+function close(){layer.innerHTML='';grid.querySelectorAll('.more').forEach(b=>b.setAttribute('aria-expanded','false'));}
+function toast(msg,undo){clearTimeout(toastTimer);const t=document.createElement('div');t.className='toast';t.innerHTML='<span>'+msg+'</span>'+(undo?'<button>Undo</button>':'');if(undo)t.querySelector('button').onclick=()=>{undo();t.remove();};
+  layer.querySelectorAll('.toast').forEach(x=>x.remove());layer.appendChild(t);toastTimer=setTimeout(()=>t.remove(),5000);}
+function open(btn){
+  close();const s=shows.find(x=>x.id==btn.dataset.id);btn.setAttribute('aria-expanded','true');
+  if(mode==='phone'){layer.innerHTML='<div class="scrim"></div><div class="sheet"><div class="grab"></div><h3>'+s.t+'</h3>'+menuHtml(s)+'</div>';}
+  else{layer.innerHTML='<div class="scrim" style="background:none"></div>'+menuHtml(s);const m=layer.querySelector('.menu'),a=app.getBoundingClientRect(),b=btn.getBoundingClientRect();
+    m.style.left=Math.min(b.right-a.left-210,a.width-226)+'px';m.style.top=(b.bottom-a.top+4)+'px';}
+  layer.querySelector('.scrim').onclick=close;
+  layer.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,s));
+}
+function act(a,s){close();
+  if(a==='rename'){layer.innerHTML='<div class="scrim"></div><div class="dialog" role="dialog" aria-label="Rename title"><h3>Rename title</h3><input value="'+s.t.replace(/"/g,'&quot;')+'" aria-label="Title"><p class="hint">Enter saves · Esc cancels · empty = automatic title</p><div class="row"><button class="btn" id="c">Cancel</button><button class="btn primary" id="o">Rename</button></div></div>';
+    const i=layer.querySelector('input');i.focus();i.select();layer.querySelector('#c').onclick=close;
+    const ok=()=>{s.t=i.value.trim()||'Untitled slideshow';close();render();};layer.querySelector('#o').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')close();};}
+  if(a==='dup'){const c={...s,id:100+(++n),t:s.t+' copy'};shows.splice(shows.indexOf(s)+1,0,c);render();toast('Duplicated as “'+c.t+'”');}
+  if(a==='save'){toast('Saved “'+s.t+'.glissando”');}
+  if(a==='del'){
+    if(del==='undo'){const idx=shows.indexOf(s);shows.splice(idx,1);render();toast('Slideshow deleted',()=>{shows.splice(idx,0,s);render();});}
+    else{layer.innerHTML='<div class="scrim"></div><div class="dialog" role="alertdialog"><h3>Delete “'+s.t+'”?</h3><p>The slideshow and its '+s.p+' pictures are removed from this device. Your pictures stay where they are. This cannot be undone.</p><div class="row"><button class="btn" id="k">Keep</button><button class="btn danger" id="d">Delete</button></div></div>';
+      layer.querySelector('#k').onclick=close;layer.querySelector('#d').onclick=()=>{shows=shows.filter(x=>x!==s);close();render();toast('Slideshow deleted');};}}
+}
+grid.addEventListener('click',e=>{const b=e.target.closest('.more');if(b)open(b);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+function seg(id,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v);close();});}
+seg('w',v=>{mode=v;app.className='app '+v;});
+seg('th',v=>{document.documentElement.dataset.theme=v;});
+seg('dv',v=>{del=v;});
+render();
+</script>
+</body>
+</html>
